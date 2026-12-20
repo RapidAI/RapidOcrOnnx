@@ -58,11 +58,8 @@ OcrDetect(OCR_HANDLE handle, const char *imgPath, const char *imgName, OCR_PARAM
     OcrResult result = pOcrObj->OcrObj.detect(imgPath, imgName, Param.padding, Param.maxSideLen,
                                               Param.boxScoreThresh, Param.boxThresh, Param.unClipRatio,
                                               Param.doAngle != 0, Param.mostAngle != 0);
-    if (result.strRes.length() > 0) {
-        pOcrObj->strRes = result.strRes;
-        return TRUE;
-    } else
-        return FALSE;
+    pOcrObj->strRes = result.strRes;
+    return result.strRes.length() > 0 ? TRUE : FALSE;
 }
 
 _QM_OCR_API OCR_BOOL
@@ -140,7 +137,7 @@ OcrDetectInput(OCR_HANDLE handle, OCR_INPUT *input, OCR_PARAM *pParam, OCR_RESUL
             }
             rawArray[i].boxPoint = boxPoint;
             rawArray[i].boxPointLength = textBlock.boxPoint.size();
-            auto* text = static_cast<uint8_t*>(calloc(textBlock.text.size(), sizeof (uint8_t)));
+            auto* text = static_cast<uint8_t*>(calloc(textBlock.text.size() + 1, sizeof (uint8_t)));
             std::copy(textBlock.text.begin(), textBlock.text.end(), text);
             rawArray[i].text = text;
             rawArray[i].textLength = textBlock.text.size() + 1;
@@ -181,7 +178,7 @@ _QM_OCR_API OCR_BOOL OcrGetResult(OCR_HANDLE handle, char *szBuf, int nLen) {
 
     if (nLen > pOcrObj->strRes.size()) {
         strncpy(szBuf, pOcrObj->strRes.c_str(), pOcrObj->strRes.size());
-        szBuf[pOcrObj->strRes.size() - 1] = 0;
+        szBuf[pOcrObj->strRes.empty() ? 0 : pOcrObj->strRes.size() - 1] = 0;
     }
 
     return pOcrObj->strRes.size();
