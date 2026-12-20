@@ -78,6 +78,10 @@ OcrResult OcrLiteImpl::detect(const char *path, const char *imgName,
                           float boxScoreThresh, float boxThresh, float unClipRatio, bool doAngle, bool mostAngle) {
     std::string imgFile = getSrcImgFilePath(path, imgName);
     cv::Mat originSrc = imread(imgFile, cv::IMREAD_COLOR);//default : BGR
+    if (originSrc.empty()) {
+        fprintf(stderr, "Failed to read image: %s\n", imgFile.c_str());
+        return OcrResult{};
+    }
     int originMaxSide = (std::max)(originSrc.cols, originSrc.rows);
     int resize;
     if (maxSideLen <= 0 || maxSideLen > originMaxSide) {
@@ -127,7 +131,14 @@ OcrResult OcrLiteImpl::detectBitmap(uint8_t *bitmapData, int width, int height, 
 
 OcrResult OcrLiteImpl::detect(const cv::Mat &mat, int padding, int maxSideLen, float boxScoreThresh, float boxThresh,
                           float unClipRatio, bool doAngle, bool mostAngle) {
+    if (mat.empty()) {
+        fprintf(stderr, "Image is empty or could not be decoded\n");
+        return OcrResult{};
+    }
     cv::Mat originSrc = mat;
+    if (mat.channels() == 1) {
+        cv::cvtColor(mat, originSrc, cv::COLOR_GRAY2BGR);//models take 3 channels
+    }
     int originMaxSide = (std::max)(originSrc.cols, originSrc.rows);
     int resize;
     if (maxSideLen <= 0 || maxSideLen > originMaxSide) {
