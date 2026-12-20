@@ -53,3 +53,17 @@ OcrResult OcrLite::detect(const cv::Mat &mat,
                           float boxScoreThresh, float boxThresh, float unClipRatio, bool doAngle, bool mostAngle) {
     return pImpl->detect(mat, padding, maxSideLen, boxScoreThresh, boxThresh, unClipRatio, doAngle, mostAngle);
 }
+
+OcrResult OcrLite::detectImageBytes(const uint8_t *data, long dataLength, int grey, int padding, int maxSideLen,
+                                    float boxScoreThresh, float boxThresh, float unClipRatio, bool doAngle,
+                                    bool mostAngle) {
+    return pImpl->detectImageBytes(data, dataLength, grey, padding, maxSideLen, boxScoreThresh, boxThresh,
+                                   unClipRatio, doAngle, mostAngle);
+}
+
+OcrResult OcrLite::detectBitmap(uint8_t *bitmapData, int width, int height, int channels, int padding,
+                                int maxSideLen, float boxScoreThresh, float boxThresh, float unClipRatio, bool doAngle,
+                                bool mostAngle) {
+    return pImpl->detectBitmap(bitmapData, width, height, channels, padding, maxSideLen, boxScoreThresh, boxThresh,
+                               unClipRatio, doAngle, mostAngle);
+}
