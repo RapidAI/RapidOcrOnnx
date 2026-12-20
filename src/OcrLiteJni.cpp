@@ -180,6 +180,8 @@ Java_com_benjaminwan_ocrlibrary_OcrEngine_detectInput(JNIEnv *env, jobject thiz,
     if(type == 0){
       if(channels == 0){
         env->ThrowNew(env->FindClass("java/lang/RuntimeException"), "When type is bitmap, the channel cannot be empty.");
+        env->ReleaseByteArrayElements(javaDataArray, nativeData, JNI_ABORT);
+        return nullptr;
       }
       result = ocrLite->detectBitmap(reinterpret_cast<uint8_t*>(nativeData), width, height, channels, padding, maxSideLen,
                                    boxScoreThresh, boxThresh, unClipRatio, doAngle, mostAngle);
